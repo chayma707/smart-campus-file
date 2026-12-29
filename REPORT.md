@@ -1,6 +1,6 @@
 # SmartCampus: Practical Exam Report
 
-Name: ____________________  Group: __________
+Name: chayma ellejmi  
 
 The full recorded output of each step is in `evidence/`.
 
