@@ -1,0 +1,46 @@
+$ kubectl apply -f k8s/gateway-config.yaml
+configmap/gateway-config configured
+
+$ kubectl -n exam rollout restart deployment/gateway
+deployment.apps/gateway restarted
+
+$ kubectl -n exam rollout status deployment/gateway --timeout=90s
+Waiting for deployment "gateway" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gateway" rollout to finish: 1 old replicas are pending termination...
+deployment "gateway" successfully rolled out
+
+$ kubectl -n exam port-forward service/gateway 8080:80 &
+$ curl -s --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8080/gateway/health
+Forwarding from 127.0.0.1:8080 -> 80
+Forwarding from [::1]:8080 -> 80
+Handling connection for 8080
+ok
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/tickets
+Handling connection for 8080
+401
+
+$ curl -s -o /dev/null -w '%{http_code}\n' -H 'X-API-Key: wrong-key' http://localhost:8080/api/tickets
+Handling connection for 8080
+401
+
+$ curl -s -i -H 'X-API-Key: campus-key' http://localhost:8080/api/tickets
+Handling connection for 8080
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Tue, 29 Dec 2026 09:49:23 GMT
+Content-Type: application/json
+Content-Length: 3
+Connection: keep-alive
+
+[]
+
+$ curl -s -X POST -H 'X-API-Key: campus-key' -H 'Content-Type: application/json' -d '{"student_id": 101, "title": "Wi-Fi connection problem"}' http://localhost:8080/api/tickets
+Handling connection for 8080
+{"id":1,"status":"OPEN","student_id":101,"title":"Wi-Fi connection problem"}
+
+$ curl -s -w '%{http_code}\n' -H 'X-API-Key: campus-key' http://localhost:8080/api/tickets
+Handling connection for 8080
+[{"id":1,"status":"OPEN","student_id":101,"title":"Wi-Fi connection problem"}]
+200
+

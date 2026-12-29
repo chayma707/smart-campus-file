@@ -1,0 +1,55 @@
+$ docker build --progress=plain -t ticket-service:1.0.0 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 433B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 189B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#4 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 63B done
+#5 DONE 0.0s
+
+#6 [3/6] COPY requirements.txt .
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/6] COPY app.py .
+#9 CACHED
+
+#10 [6/6] RUN useradd --no-create-home --uid 10001 appuser
+#10 DONE 0.3s
+
+#11 exporting to image
+#11 exporting layers 0.1s done
+#11 exporting manifest sha256:c60a6a5ede53fd4a185501adf3e6ec990f45a96e70f47117791c19411dcd57ed 0.0s done
+#11 exporting config sha256:616d47d29f530d5cbf4750e99be268264149f112ad98b5472c20ea633bdd8030 0.0s done
+#11 exporting attestation manifest sha256:e8e0a0e0a01bc65d1600ade482f6d41abc3a292094e568d6d2f968c3165d1b77 0.0s done
+#11 exporting manifest list sha256:731c507779b7a81ca082e7f135b8cf1c108eeb5a708319a13e2f0e5db5dde3e6 0.0s done
+#11 naming to docker.io/library/ticket-service:1.0.0 done
+#11 unpacking to docker.io/library/ticket-service:1.0.0 0.0s done
+#11 DONE 0.3s
+
+$ docker images ticket-service
+IMAGE                  ID             DISK USAGE   CONTENT SIZE   EXTRA
+ticket-service:1.0.0   731c507779b7        207MB         50.7MB        
+ticket-service:2.0.0   f8a46d4df467        221MB         54.3MB        
+
+$ docker run --rm ticket-service:1.0.0 id
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+

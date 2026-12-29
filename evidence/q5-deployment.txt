@@ -1,0 +1,21 @@
+$ docker image save --platform linux/amd64 -o ticket-service-1.0.0.tar ticket-service:1.0.0
+
+$ kind load image-archive ticket-service-1.0.0.tar --name exam
+
+$ kubectl apply -f k8s/deployment.yaml
+deployment.apps/api created
+
+$ kubectl -n exam rollout status deployment/api --timeout=90s
+Waiting for deployment "api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "api" successfully rolled out
+
+$ kubectl -n exam get deployment api
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+api    2/2     2            2           6s
+
+$ kubectl -n exam get pods -l app=ticket -o wide
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+api-67c597d44c-6ls5l   1/1     Running   0          6s    10.244.0.9   exam-control-plane   <none>           <none>
+api-67c597d44c-fpsnk   1/1     Running   0          6s    10.244.0.8   exam-control-plane   <none>           <none>
+

@@ -1,0 +1,25 @@
+$ kubectl apply -f k8s/service.yaml
+service/api created
+
+$ kubectl -n exam get service api
+NAME   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+api    ClusterIP   10.96.255.166   <none>        5000/TCP   0s
+
+$ kubectl -n exam get endpointslices -l kubernetes.io/service-name=api
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+api-zws98   IPv4          5000    10.244.0.9,10.244.0.8   0s
+
+$ kubectl -n exam port-forward service/api 8001:5000 &
+$ curl -s -i --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8001/health
+Forwarding from 127.0.0.1:8001 -> 5000
+Forwarding from [::1]:8001 -> 5000
+Handling connection for 8001
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Tue, 29 Dec 2026 09:48:15 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 16
+
+{"status":"ok"}
+

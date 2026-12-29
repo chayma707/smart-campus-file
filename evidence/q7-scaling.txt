@@ -1,0 +1,38 @@
+$ kubectl -n exam scale deployment/api --replicas=3
+deployment.apps/api scaled
+
+$ kubectl -n exam rollout status deployment/api --timeout=90s
+Waiting for deployment "api" rollout to finish: 2 of 3 updated replicas are available...
+deployment "api" successfully rolled out
+
+$ kubectl -n exam get pods -l app=ticket
+NAME                   READY   STATUS    RESTARTS   AGE
+api-67c597d44c-6ls5l   1/1     Running   0          15s
+api-67c597d44c-8vb6f   1/1     Running   0          6s
+api-67c597d44c-fpsnk   1/1     Running   0          15s
+
+$ kubectl -n exam delete pod api-67c597d44c-6ls5l
+pod "api-67c597d44c-6ls5l" deleted from exam namespace
+
+$ kubectl -n exam get pods -l app=ticket
+NAME                   READY   STATUS    RESTARTS   AGE
+api-67c597d44c-4dqw4   0/1     Running   0          1s
+api-67c597d44c-8vb6f   1/1     Running   0          8s
+api-67c597d44c-fpsnk   1/1     Running   0          17s
+
+$ kubectl -n exam rollout status deployment/api --timeout=90s
+Waiting for deployment "api" rollout to finish: 2 of 3 updated replicas are available...
+deployment "api" successfully rolled out
+
+$ kubectl -n exam get pods -l app=ticket
+NAME                   READY   STATUS    RESTARTS   AGE
+api-67c597d44c-4dqw4   1/1     Running   0          6s
+api-67c597d44c-8vb6f   1/1     Running   0          13s
+api-67c597d44c-fpsnk   1/1     Running   0          22s
+
+$ kubectl -n exam get events --field-selector reason=SuccessfulCreate --sort-by=.lastTimestamp | tail -4
+23s         Normal   SuccessfulCreate   replicaset/api-67c597d44c       Created pod: api-67c597d44c-fpsnk
+23s         Normal   SuccessfulCreate   replicaset/api-67c597d44c       Created pod: api-67c597d44c-6ls5l
+14s         Normal   SuccessfulCreate   replicaset/api-67c597d44c       Created pod: api-67c597d44c-8vb6f
+7s          Normal   SuccessfulCreate   replicaset/api-67c597d44c       Created pod: api-67c597d44c-4dqw4
+

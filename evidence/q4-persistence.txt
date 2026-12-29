@@ -1,0 +1,65 @@
+$ curl -s -i http://localhost:8000/health
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Tue, 29 Dec 2026 09:47:02 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 16
+
+{"status":"ok"}
+
+$ curl -s -i -X POST http://localhost:8000/tickets -H 'Content-Type: application/json' -d '{"student_id": 101, "title": "Wi-Fi connection problem"}'
+HTTP/1.1 201 CREATED
+Server: gunicorn
+Date: Tue, 29 Dec 2026 09:47:02 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 77
+
+{"id":1,"status":"OPEN","student_id":101,"title":"Wi-Fi connection problem"}
+
+$ curl -s http://localhost:8000/tickets
+[{"id":1,"status":"OPEN","student_id":101,"title":"Wi-Fi connection problem"}]
+
+$ docker compose down
+ Container smartcampus-api-1 Stopping 
+ Container smartcampus-api-1 Stopped 
+ Container smartcampus-api-1 Removing 
+ Container smartcampus-api-1 Removed 
+ Container smartcampus-db-1 Stopping 
+ Container smartcampus-db-1 Stopped 
+ Container smartcampus-db-1 Removing 
+ Container smartcampus-db-1 Removed 
+ Network smartcampus_default Removing 
+ Network smartcampus_default Removed 
+
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+$ docker volume ls --filter name=smartcampus
+DRIVER    VOLUME NAME
+local     smartcampus_db-data
+
+$ docker compose up -d --wait
+ Network smartcampus_default Creating 
+ Network smartcampus_default Creating 
+ Network smartcampus_default Created 
+ Network smartcampus_default Created 
+ Container smartcampus-db-1 Creating 
+ Container smartcampus-db-1 Created 
+ Container smartcampus-api-1 Creating 
+ Container smartcampus-api-1 Created 
+ Container smartcampus-db-1 Starting 
+ Container smartcampus-db-1 Started 
+ Container smartcampus-db-1 Waiting 
+ Container smartcampus-db-1 Healthy 
+ Container smartcampus-api-1 Starting 
+ Container smartcampus-api-1 Started 
+ Container smartcampus-db-1 Waiting 
+ Container smartcampus-api-1 Waiting 
+ Container smartcampus-api-1 Healthy 
+ Container smartcampus-db-1 Healthy 
+
+$ curl -s --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8000/tickets
+[{"id":1,"status":"OPEN","student_id":101,"title":"Wi-Fi connection problem"}]
+

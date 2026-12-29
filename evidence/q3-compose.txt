@@ -1,0 +1,32 @@
+$ docker compose up -d --wait
+ Network smartcampus_default Creating 
+ Volume smartcampus_db-data Creating 
+ Volume smartcampus_db-data Creating 
+ Network smartcampus_default Creating 
+ Volume smartcampus_db-data Created 
+ Volume smartcampus_db-data Created 
+ Network smartcampus_default Created 
+ Network smartcampus_default Created 
+ Container smartcampus-db-1 Creating 
+ Container smartcampus-db-1 Created 
+ Container smartcampus-api-1 Creating 
+ Container smartcampus-api-1 Created 
+ Container smartcampus-db-1 Starting 
+ Container smartcampus-db-1 Started 
+ Container smartcampus-db-1 Waiting 
+ Container smartcampus-db-1 Healthy 
+ Container smartcampus-api-1 Starting 
+ Container smartcampus-api-1 Started 
+ Container smartcampus-db-1 Waiting 
+ Container smartcampus-api-1 Waiting 
+ Container smartcampus-api-1 Healthy 
+ Container smartcampus-db-1 Healthy 
+
+$ docker compose ps -a
+NAME                IMAGE                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+smartcampus-api-1   ticket-service:1.0.0   "gunicorn --bind 0.0…"   api       7 seconds ago   Up 1 second              0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp
+smartcampus-db-1    postgres:16-alpine     "docker-entrypoint.s…"   db        7 seconds ago   Up 6 seconds (healthy)   5432/tcp
+
+$ docker inspect smartcampus-api-1 --format '{{.HostConfig.RestartPolicy.Name}}'
+on-failure
+
